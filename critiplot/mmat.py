@@ -7,6 +7,11 @@ import numpy as np
 from matplotlib.lines import Line2D
 from collections import defaultdict
 
+def clean_label(value):
+    if pd.isna(value):
+        return value
+    return str(value).replace("（", "(").replace("）", ")")
+
 def process_mmat(df: pd.DataFrame) -> pd.DataFrame:
     """Process MMAT data for visualization with memory optimizations"""
     
@@ -34,7 +39,7 @@ def process_mmat(df: pd.DataFrame) -> pd.DataFrame:
     if invalid_overall:
         raise ValueError(f"Invalid ratings for Overall_Rating: {invalid_overall}")
     
-    df["Study_Display"] = df["Author_Year"]
+    df["Study_Display"] = df["Author_Year"].apply(clean_label)
     
     return df
 

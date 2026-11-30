@@ -7,6 +7,11 @@ from matplotlib.lines import Line2D
 import re
 from collections import defaultdict
 
+def clean_label(value):
+    if pd.isna(value):
+        return value
+    return str(value).replace("（", "(").replace("）", ")")
+
 def normalize_jbi_value(val):
     """Normalizes input values to 1, 0, 'Unclear', or 'Not Applicable'."""
     if pd.isna(val):
@@ -33,6 +38,8 @@ def process_jbi_case_series(df: pd.DataFrame) -> pd.DataFrame:
             df["Author,Year"] = df["Author"].astype(str) + " " + df["Year"].astype(str)
         else:
             raise ValueError("Missing required columns: 'Author,Year' or 'Author'+'Year'")
+
+    df["Author,Year"] = df["Author,Year"].apply(clean_label)
 
     required_columns = [
         "Author,Year",

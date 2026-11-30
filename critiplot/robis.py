@@ -6,6 +6,11 @@ import os
 from matplotlib.lines import Line2D
 from collections import defaultdict
 
+def clean_label(value):
+    if pd.isna(value):
+        return value
+    return str(value).replace("（", "(").replace("）", ")")
+
 def process_robis(df: pd.DataFrame) -> pd.DataFrame:
     """Process ROBIS data with memory optimizations"""
     column_map = {
@@ -27,6 +32,7 @@ def process_robis(df: pd.DataFrame) -> pd.DataFrame:
     missing = [c for c in required_columns if c not in df.columns]
     if missing:
         raise ValueError(f"Missing required columns: {missing}")
+    df["Review"] = df["Review"].apply(clean_label)
     return df
 
 def risk_to_symbol(risk: str) -> str:

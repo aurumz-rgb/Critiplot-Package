@@ -9,6 +9,11 @@ import gc
 
 matplotlib.use('Agg')  
 
+def clean_label(value):
+    if pd.isna(value):
+        return value
+    return str(value).replace("（", "(").replace("）", ")")
+
 def process_grade(df: pd.DataFrame) -> pd.DataFrame:
     """Process GRADE data with memory optimizations"""
     
@@ -83,7 +88,7 @@ def process_grade(df: pd.DataFrame) -> pd.DataFrame:
     if "Study" not in df.columns:
         df["Study"] = "Study"
     
-    df["Outcome_Display"] = df["Outcome"]
+    df["Outcome_Display"] = df["Outcome"].apply(clean_label)
     df['Original_Order'] = range(len(df))
     return df
 
@@ -309,15 +314,19 @@ def read_input_file(input_file: str) -> pd.DataFrame:
             print("Successfully read CSV file with default settings")
         except:
             try:
-                df = pd.read_csv(input_file, engine='c', encoding='latin1')
-                print("Successfully read CSV file with latin1 encoding")
+                df = pd.read_csv(input_file, engine='c')
+                print("Successfully read CSV file with default settings")
             except:
                 try:
-                    df = pd.read_csv(input_file, engine='c', sep=';')
-                    print("Successfully read CSV file with semicolon separator")
+                    df = pd.read_csv(input_file, engine='c', encoding='latin1')
+                    print("Successfully read CSV file with latin1 encoding")
                 except:
-                    df = pd.read_csv(input_file, engine='python')
-                    print("Successfully read CSV file with python engine")
+                    try:
+                        df = pd.read_csv(input_file, engine='c', sep=';')
+                        print("Successfully read CSV file with semicolon separator")
+                    except:
+                        df = pd.read_csv(input_file, engine='python')
+                        print("Successfully read CSV file with python engine")
         
         if len(df) <= 20:
             print("First 5 rows of CSV file:")
