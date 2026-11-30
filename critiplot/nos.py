@@ -6,6 +6,12 @@ from collections import defaultdict
 from matplotlib.lines import Line2D
 
 
+def clean_author_label(value):
+    if pd.isna(value):
+        return value
+    return str(value).replace("（", "(").replace("）", ")")
+
+
 def process_detailed_nos(df: pd.DataFrame) -> pd.DataFrame:
     """Process NOS data with validation and memory optimizations"""
     required_columns = [
@@ -19,6 +25,8 @@ def process_detailed_nos(df: pd.DataFrame) -> pd.DataFrame:
     missing = [col for col in required_columns if col not in df.columns]
     if missing:
         raise ValueError(f"Missing required columns: {missing}")
+
+    df["Author, Year"] = df["Author, Year"].apply(clean_author_label)
 
     numeric_cols = required_columns[1:-2]
     for col in numeric_cols:
